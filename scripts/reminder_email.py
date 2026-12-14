@@ -2,9 +2,8 @@
 
 Reads HEADLINE, ACTIVITY, RUN_WORKFLOW_URL and SHEET_EDIT_URL from the
 environment (the same values newsletter-reminder.yml puts in the Telegram
-message) and prints a full HTML document on stdout. It goes through the HTML
-email Zap (ZAPIER_HTML_EMAIL_WEBHOOK); the older ZAPIER_EMAIL_WEBHOOK Zap sends
-plain text and shows this document as raw markup (tested 25 Oct 2026).
+message) and prints a full HTML document on stdout, which the workflow pipes
+to graph_mail.py to send from pb@btscc.co.uk.
 
 report_render.py next to this file is a copy of shared/report_render.py in the
 bts-exec-team repo (spec: shared/visual-reports.md there). Refresh the copy when

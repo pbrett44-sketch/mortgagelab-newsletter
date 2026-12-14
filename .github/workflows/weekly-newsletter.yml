@@ -37,7 +37,9 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          ZAPIER_EMAIL_WEBHOOK: ${{ secrets.ZAPIER_EMAIL_WEBHOOK }}
+          GRAPH_TENANT_ID: ${{ secrets.GRAPH_TENANT_ID }}
+          GRAPH_CLIENT_ID: ${{ secrets.GRAPH_CLIENT_ID }}
+          GRAPH_CLIENT_SECRET: ${{ secrets.GRAPH_CLIENT_SECRET }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           if [ ! -f output/feed_failures.json ]; then
@@ -57,11 +59,8 @@ jobs:
               -d "$(jq -n --arg cid "$CHAT" --arg t "$MSG" '{chat_id: $cid, text: $t}')" \
               > /dev/null; then SENT=1; else echo "Telegram send failed — falling back to email."; fi
           fi
-          if [ "$SENT" = "0" ] && [ -n "${ZAPIER_EMAIL_WEBHOOK}" ]; then
-            curl -sS --max-time 15 -X POST "$ZAPIER_EMAIL_WEBHOOK" \
-              -H "Content-Type: application/json" \
-              -d "$(jq -n --arg b "$MSG" '{to: "pb@btscc.co.uk", subject: "📰 MortgageLab newsletter: dead RSS feed(s)", body: $b}')" \
-              > /dev/null && SENT=1
+          if [ "$SENT" = "0" ]; then
+            printf '%s' "$MSG" | python3 scripts/graph_mail.py --text --subject "📰 MortgageLab newsletter: dead RSS feed(s)" && SENT=1
           fi
           [ "$SENT" = "1" ] || echo "::warning::Dead feeds detected but no alert channel configured."
 
@@ -89,7 +88,9 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          ZAPIER_EMAIL_WEBHOOK: ${{ secrets.ZAPIER_EMAIL_WEBHOOK }}
+          GRAPH_TENANT_ID: ${{ secrets.GRAPH_TENANT_ID }}
+          GRAPH_CLIENT_ID: ${{ secrets.GRAPH_CLIENT_ID }}
+          GRAPH_CLIENT_SECRET: ${{ secrets.GRAPH_CLIENT_SECRET }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           MSG=$(printf '⚠️ MortgageLab newsletter run FAILED\n\nNo newsletter was generated this week.\n\nCommon causes: (1) Anthropic API credit balance exhausted — 400 invalid_request_error on every call, top up at console.anthropic.com; (2) the Claude model ID retired — 404 on the model, swap self.model in src/ai_analyser.py and src/content_generator.py to the current Sonnet alias. Open the failed run and check the "Generate newsletter" step.\n\nFailed run: %s\n\nRe-run after fixing: gh workflow run weekly-newsletter.yml --ref main' "${RUN_URL}")
@@ -104,10 +105,7 @@ jobs:
           fi
           # Fall back to email so a missing/!broken Telegram secret can never leave
           # a failed run unreported.
-          if [ "$SENT" = "0" ] && [ -n "${ZAPIER_EMAIL_WEBHOOK}" ]; then
-            curl -sS --max-time 15 -X POST "$ZAPIER_EMAIL_WEBHOOK" \
-              -H "Content-Type: application/json" \
-              -d "$(jq -n --arg b "$MSG" '{to: "pb@btscc.co.uk", subject: "⚠️ MortgageLab newsletter run FAILED", body: $b}')" \
-              > /dev/null && SENT=1
+          if [ "$SENT" = "0" ]; then
+            printf '%s' "$MSG" | python3 scripts/graph_mail.py --text --subject "⚠️ MortgageLab newsletter run FAILED" && SENT=1
           fi
           [ "$SENT" = "1" ] || echo "::warning::No alert channel configured — failure went unreported."
