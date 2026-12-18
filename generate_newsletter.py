@@ -15,7 +15,7 @@ sys.path.append(os.path.join(os.path.dirname(__file__), 'src'))
 from feed_aggregator import FeedAggregator
 from ai_analyser import AIAnalyzer
 from content_generator import ContentGenerator, sanitise_unicode
-from html_formatter import HTMLFormatter
+from christmas_theme import pick_formatter
 from manual_stories import (
     load_manual_stories,
     format_manual_stories_for_prompt,
@@ -127,7 +127,7 @@ def main():
         print("\n" + "-"*70)
         print("STEP 5: Converting to HTML for Mailchimp")
         print("-"*70)
-        formatter = HTMLFormatter()
+        formatter = pick_formatter()
 
         html = formatter.format_newsletter(
             newsletter_content,

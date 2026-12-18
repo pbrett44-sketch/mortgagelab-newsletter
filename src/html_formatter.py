@@ -133,8 +133,11 @@ class HTMLFormatter:
 
             html_parts.append('\n'.join(formatted_paragraphs))
 
-        # Section divider with gradient from purple to lilac
-        divider = f'''
+        return self._section_divider().join(html_parts)
+
+    def _section_divider(self) -> str:
+        """Section divider with gradient from purple to lilac"""
+        return f'''
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
     <tr>
         <td style="padding: 30px 0;">
@@ -143,8 +146,6 @@ class HTMLFormatter:
     </tr>
 </table>
 '''
-
-        return divider.join(html_parts)
 
     def _build_sponsor_strip(self) -> str:
         """'Proudly supported by' label plus one centred row of linked logos
